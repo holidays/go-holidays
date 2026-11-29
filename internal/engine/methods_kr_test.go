@@ -32,26 +32,32 @@ var _ = Describe("kr_seollal_eve", func() {
 	})
 })
 
-// krFixtureRules mirrors kr.yaml on the definitions master branch, including
-// the ten month-0 substitute entries, so the method sees its own rules and
-// must skip them.
+// krFixtureRules mirrors kr.yaml on the definitions master branch plus
+// definitions PR #414 (석가탄신일 renamed 부처님오신날 from 2018, 제헌절 formal
+// until 2007), including the ten month-0 substitute entries, so the method
+// sees its own rules and must skip them.
 func krFixtureRules() []definition.HolidayRule {
 	var (
-		lunar = "lunar_to_solar"
-		until = []definition.YearRange{{Kind: definition.YearRangeUntil, Years: []int{2025}}}
-		from  = []definition.YearRange{{Kind: definition.YearRangeFrom, Years: []int{2026}}}
-		kr    = []string{"kr"}
-		rules = []definition.HolidayRule{
+		lunar     = "lunar_to_solar"
+		until2007 = []definition.YearRange{{Kind: definition.YearRangeUntil, Years: []int{2007}}}
+		until2017 = []definition.YearRange{{Kind: definition.YearRangeUntil, Years: []int{2017}}}
+		from2018  = []definition.YearRange{{Kind: definition.YearRangeFrom, Years: []int{2018}}}
+		informal  = []definition.YearRange{{Kind: definition.YearRangeBetween, Years: []int{2008, 2025}}}
+		from      = []definition.YearRange{{Kind: definition.YearRangeFrom, Years: []int{2026}}}
+		kr        = []string{"kr"}
+		rules     = []definition.HolidayRule{
 			{Name: "설날 연휴", Regions: kr, Month: 1, Function: "kr_seollal_eve"},
 			{Name: "설날", Regions: kr, Month: 1, Mday: 1, Function: lunar},
 			{Name: "설날 연휴", Regions: kr, Month: 1, Mday: 2, Function: lunar},
 			{Name: "신정", Regions: kr, Month: 1, Mday: 1},
 			{Name: "3·1절", Regions: kr, Month: 3, Mday: 1},
-			{Name: "석가탄신일", Regions: kr, Month: 4, Mday: 8, Function: lunar},
+			{Name: "석가탄신일", Regions: kr, Month: 4, Mday: 8, Function: lunar, YearRanges: until2017},
+			{Name: "부처님오신날", Regions: kr, Month: 4, Mday: 8, Function: lunar, YearRanges: from2018},
 			{Name: "노동절", Regions: kr, Month: 5, Mday: 1, YearRanges: from},
 			{Name: "어린이날", Regions: kr, Month: 5, Mday: 5},
 			{Name: "현충일", Regions: kr, Month: 6, Mday: 6},
-			{Name: "제헌절", Regions: kr, Month: 7, Mday: 17, Type: definition.Informal, YearRanges: until},
+			{Name: "제헌절", Regions: kr, Month: 7, Mday: 17, YearRanges: until2007},
+			{Name: "제헌절", Regions: kr, Month: 7, Mday: 17, Type: definition.Informal, YearRanges: informal},
 			{Name: "제헌절", Regions: kr, Month: 7, Mday: 17, YearRanges: from},
 			{Name: "추석 연휴", Regions: kr, Month: 8, Mday: 14, Function: lunar},
 			{Name: "추석", Regions: kr, Month: 8, Mday: 15, Function: lunar},
