@@ -110,6 +110,15 @@ var krSubstituteOracle = map[int][]string{
 	2050: {"2050-01-25", "2050-05-02", "2050-05-30", "2050-07-18", "2050-10-10", "2050-12-26"},
 }
 
+// krZeroTestMethod is a test-only method that never yields a date.
+const krZeroTestMethod = "zz_kr_zero_test"
+
+func init() {
+	RegisterMethod(krZeroTestMethod, func(MethodArgs) (time.Time, error) {
+		return time.Time{}, nil
+	})
+}
+
 var _ = Describe("kr_substitute_holiday", func() {
 	var fn Method
 
@@ -157,8 +166,27 @@ var _ = Describe("kr_substitute_holiday", func() {
 		Expect(nth(2013, 1).IsZero()).To(BeTrue())
 	})
 
-	It("propagates an error from computing a peer holiday", func() {
+	It("propagates an error from computing a peer holiday, naming that holiday", func() {
 		_, err := fn(MethodArgs{Year: 2200, Day: 1, Region: "kr"})
 		Expect(err).To(HaveOccurred())
+		Expect(err.Error()).To(HavePrefix("kr 설날 연휴: "))
+	})
+
+	It("lets a substitute land on an informal holiday", func() {
+		// Christmas 2027 is a Saturday, so its substitute is Monday 2027-12-27.
+		// An informal holiday on that Monday must not push it to Tuesday.
+		RegisterCountry("kr", append(krFixtureRules(), definition.HolidayRule{
+			Name: "Informal Day", Regions: []string{"kr"}, Month: 12, Mday: 27, Type: definition.Informal,
+		}))
+		Expect(nth(2027, 7)).To(Equal(time.Date(2027, 12, 27, 0, 0, 0, 0, time.UTC)))
+	})
+
+	It("ignores a peer holiday that has no date in the year", func() {
+		// Two dateless 설날 rules would otherwise share the zero date and
+		// count as an overlap, adding a substitute in year 1.
+		zero := definition.HolidayRule{Name: "설날", Regions: []string{"kr"}, Month: 1, Function: krZeroTestMethod}
+		RegisterCountry("kr", append(krFixtureRules(), zero, zero))
+		Expect(nth(2014, 1)).To(Equal(time.Date(2014, 9, 10, 0, 0, 0, 0, time.UTC)))
+		Expect(nth(2014, 2).IsZero()).To(BeTrue())
 	})
 })

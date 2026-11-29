@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"sort"
 	"time"
 
@@ -113,7 +114,7 @@ func krSubstituteHolidays(year int) ([]time.Time, error) {
 }
 
 // krFormalHolidays resolves the formal kr holidays of year, leaving out the
-// substitute entries themselves.
+// substitute entries themselves and any rule that yields no date that year.
 func krFormalHolidays(year int) ([]krHoliday, error) {
 	var out []krHoliday
 	for _, r := range rulesForCountry("kr") {
@@ -122,7 +123,10 @@ func krFormalHolidays(year int) ([]krHoliday, error) {
 		}
 		d, err := computeDate(r, year)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("kr %s: %w", r.Name, err)
+		}
+		if d.IsZero() {
+			continue
 		}
 		out = append(out, krHoliday{name: r.Name, date: d})
 	}
