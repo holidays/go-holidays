@@ -36,19 +36,20 @@ const krFirstSubstituteYear = 2014
 // krSubstituteEligible maps a kr.yaml holiday name to its substitute rule.
 // Holidays missing from the map (신정, 현충일) never earn a substitute.
 var krSubstituteEligible = map[string]krEligibility{
-	"설날 연휴": {krSundayOrOverlap, 2014},
-	"설날":    {krSundayOrOverlap, 2014},
-	"추석 연휴": {krSundayOrOverlap, 2014},
-	"추석":    {krSundayOrOverlap, 2014},
-	"어린이날":  {krWeekendOrOverlap, 2014},
-	"광복절":   {krWeekendOrOverlap, 2021},
-	"개천절":   {krWeekendOrOverlap, 2021},
-	"한글날":   {krWeekendOrOverlap, 2021},
-	"3·1절":  {krWeekendOrOverlap, 2022},
-	"석가탄신일": {krWeekendOrOverlap, 2023},
-	"크리스마스": {krWeekendOrOverlap, 2023},
-	"노동절":   {krWeekendOrOverlap, 2026},
-	"제헌절":   {krWeekendOrOverlap, 2026},
+	"설날 연휴":  {krSundayOrOverlap, 2014},
+	"설날":     {krSundayOrOverlap, 2014},
+	"추석 연휴":  {krSundayOrOverlap, 2014},
+	"추석":     {krSundayOrOverlap, 2014},
+	"어린이날":   {krWeekendOrOverlap, 2014},
+	"광복절":    {krWeekendOrOverlap, 2021},
+	"개천절":    {krWeekendOrOverlap, 2021},
+	"한글날":    {krWeekendOrOverlap, 2021},
+	"3·1절":   {krWeekendOrOverlap, 2022},
+	"석가탄신일":  {krWeekendOrOverlap, 2023},
+	"부처님오신날": {krWeekendOrOverlap, 2023},
+	"크리스마스":  {krWeekendOrOverlap, 2023},
+	"노동절":    {krWeekendOrOverlap, 2026},
+	"제헌절":    {krWeekendOrOverlap, 2026},
 }
 
 // krHoliday is one resolved kr holiday.
