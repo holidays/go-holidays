@@ -1,6 +1,6 @@
 # Go Holidays CHANGELOG
 
-## Unreleased
+## 1.3.0
 
 * Update to [v9.4.0 definitions](https://github.com/holidays/definitions/releases/tag/v9.4.0), in parity with the Ruby `holidays` gem [11.9.0](https://rubygems.org/gems/holidays/versions/11.9.0).
 * Add `id` Indonesia national holidays. [definitions pull-413](https://github.com/holidays/definitions/pull/413)
