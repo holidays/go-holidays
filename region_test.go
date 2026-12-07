@@ -38,7 +38,7 @@ var _ = Describe("RegionName / RegionNames", func() {
 
 	It("returns every registered region with the expected count", func() {
 		names := holidays.RegionNames()
-		Expect(names).To(HaveLen(290))
+		Expect(names).To(HaveLen(291))
 		Expect(names).To(HaveKeyWithValue("gb", "United Kingdom"))
 		Expect(names).To(HaveKeyWithValue("ch_ge", "Genève"))
 	})
