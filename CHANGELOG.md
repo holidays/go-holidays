@@ -1,5 +1,13 @@
 # Go Holidays CHANGELOG
 
+## Unreleased
+
+* Update to [v9.4.0 definitions](https://github.com/holidays/definitions/releases/tag/v9.4.0), in parity with the Ruby `holidays` gem [11.9.0](https://rubygems.org/gems/holidays/versions/11.9.0).
+* Add `id` Indonesia national holidays. [definitions pull-413](https://github.com/holidays/definitions/pull/413)
+* Fix `ca` first years, a duplicate, a rename and a non-statutory holiday, and observe weekend holidays per each province's and territory's statute instead of always on the Monday. [definitions pull-411](https://github.com/holidays/definitions/pull/411)
+* Add `kr` 노동절 (Labour Day) and make 제헌절 (Constitution Day) a holiday again from 2026, formal until 2007, and rename 석가탄신일 to 부처님오신날 (Buddha's Birthday) from 2018. [definitions pull-412](https://github.com/holidays/definitions/pull/412), [definitions pull-414](https://github.com/holidays/definitions/pull/414)
+* Add `kr` substitute holidays (대체공휴일) via the `kr_substitute_holiday` method. [#37](https://github.com/holidays/go-holidays/pull/37)
+
 ## 1.2.0
 
 * Update to [v9.3.0 definitions](https://github.com/holidays/definitions/releases/tag/v9.3.0), in parity with the Ruby `holidays` gem [11.8.0](https://rubygems.org/gems/holidays/versions/11.8.0).
