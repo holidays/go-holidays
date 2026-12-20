@@ -17,32 +17,6 @@ func init() {
 		return a.Date, nil
 	})
 
-	RegisterMethod("rosh_hashanah", func(a MethodArgs) (time.Time, error) {
-		dates := map[int]time.Time{
-			2014: time.Date(2014, 9, 25, 0, 0, 0, 0, time.UTC),
-			2015: time.Date(2015, 9, 14, 0, 0, 0, 0, time.UTC),
-			2016: time.Date(2016, 10, 3, 0, 0, 0, 0, time.UTC),
-			2017: time.Date(2017, 9, 21, 0, 0, 0, 0, time.UTC),
-			2018: time.Date(2018, 9, 10, 0, 0, 0, 0, time.UTC),
-			2019: time.Date(2019, 9, 30, 0, 0, 0, 0, time.UTC),
-			2020: time.Date(2020, 9, 19, 0, 0, 0, 0, time.UTC),
-		}
-		return dates[a.Year], nil
-	})
-
-	RegisterMethod("yom_kippur", func(a MethodArgs) (time.Time, error) {
-		dates := map[int]time.Time{
-			2014: time.Date(2014, 10, 4, 0, 0, 0, 0, time.UTC),
-			2015: time.Date(2015, 9, 23, 0, 0, 0, 0, time.UTC),
-			2016: time.Date(2016, 10, 12, 0, 0, 0, 0, time.UTC),
-			2017: time.Date(2017, 9, 30, 0, 0, 0, 0, time.UTC),
-			2018: time.Date(2018, 9, 19, 0, 0, 0, 0, time.UTC),
-			2019: time.Date(2019, 10, 9, 0, 0, 0, 0, time.UTC),
-			2020: time.Date(2020, 9, 28, 0, 0, 0, 0, time.UTC),
-		}
-		return dates[a.Year], nil
-	})
-
 	// Georgia State Holiday: Monday on or before April 26.
 	RegisterMethod("georgia_state_holiday", func(a MethodArgs) (time.Time, error) {
 		d := time.Date(a.Year, time.Month(a.Month), 26, 0, 0, 0, 0, time.UTC)

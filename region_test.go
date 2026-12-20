@@ -192,3 +192,17 @@ var _ = Describe("PH National Heroes Day", func() {
 		}
 	})
 })
+
+var _ = Describe("us_tx Rosh Hashanah and Yom Kippur", func() {
+	It("are present in every year", func() {
+		for year := 1970; year <= 2050; year++ {
+			hs, err := holidays.YearHolidays(year, holidays.Options{Regions: []string{"us_tx"}})
+			Expect(err).NotTo(HaveOccurred())
+			var names []string
+			for _, h := range hs {
+				names = append(names, h.Name)
+			}
+			Expect(names).To(ContainElements("Rosh Hashanah", "Yom Kippur"), "year %d", year)
+		}
+	})
+})
