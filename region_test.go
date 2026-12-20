@@ -1,9 +1,14 @@
 package holidays_test
 
 import (
+	"maps"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	holidays "github.com/holidays/go-holidays"
+	"github.com/holidays/go-holidays/internal/generator"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -36,13 +41,32 @@ var _ = Describe("RegionName / RegionNames", func() {
 		Expect(name).To(Equal("Genève"))
 	})
 
-	It("returns every registered region with the expected count", func() {
-		names := holidays.RegionNames()
-		Expect(names).To(HaveLen(291))
-		Expect(names).To(HaveKeyWithValue("gb", "United Kingdom"))
-		Expect(names).To(HaveKeyWithValue("ch_ge", "Genève"))
+	It("returns every region in the definitions", func() {
+		Expect(holidays.RegionNames()).To(Equal(definedRegionNames()))
 	})
 })
+
+// definedRegionNames reads every region code and display name from the
+// definitions submodule's YAML, the source the registered regions are
+// generated from.
+func definedRegionNames() map[string]string {
+	names := map[string]string{}
+	paths, err := filepath.Glob("definitions/*.yaml")
+	Expect(err).NotTo(HaveOccurred())
+	Expect(paths).NotTo(BeEmpty(), "definitions/ is empty, run: git submodule update --init definitions")
+	for _, path := range paths {
+		country := strings.TrimSuffix(filepath.Base(path), ".yaml")
+		if country == "index" {
+			continue
+		}
+		data, err := os.ReadFile(path)
+		Expect(err).NotTo(HaveOccurred())
+		rf, err := generator.ParseRegionFile(country, data)
+		Expect(err).NotTo(HaveOccurred())
+		maps.Copy(names, rf.RegionNames)
+	}
+	return names
+}
 
 // mustOn resolves holidays for a single date and region with observed dates on.
 func mustOn(dateStr, region string) []holidays.Holiday {
