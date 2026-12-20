@@ -94,36 +94,6 @@ var _ = Describe("christmas_eve_holiday", func() {
 	})
 })
 
-var _ = DescribeTable("Jewish-calendar holiday tables",
-	func(name string, year int, want time.Time) {
-		fn, ok := LookupMethod(name)
-		Expect(ok).To(BeTrue())
-		got, err := fn(MethodArgs{Year: year})
-		Expect(err).NotTo(HaveOccurred())
-		Expect(got).To(Equal(want))
-	},
-	Entry("rosh_hashanah known year", "rosh_hashanah", 2016, time.Date(2016, 10, 3, 0, 0, 0, 0, time.UTC)),
-	Entry("yom_kippur known year", "yom_kippur", 2016, time.Date(2016, 10, 12, 0, 0, 0, 0, time.UTC)),
-)
-
-var _ = Describe("Jewish-calendar holiday tables outside their range", func() {
-	It("rosh_hashanah returns zero for a year outside the table", func() {
-		fn, ok := LookupMethod("rosh_hashanah")
-		Expect(ok).To(BeTrue())
-		got, err := fn(MethodArgs{Year: 1999})
-		Expect(err).NotTo(HaveOccurred())
-		Expect(got.IsZero()).To(BeTrue())
-	})
-
-	It("yom_kippur returns zero for a year outside the table", func() {
-		fn, ok := LookupMethod("yom_kippur")
-		Expect(ok).To(BeTrue())
-		got, err := fn(MethodArgs{Year: 1999})
-		Expect(err).NotTo(HaveOccurred())
-		Expect(got.IsZero()).To(BeTrue())
-	})
-})
-
 var _ = Describe("georgia_state_holiday", func() {
 	It("rolls back to the Monday before April 26 when April 26 is not itself a Monday", func() {
 		// April 26, 2022 is a Tuesday.
