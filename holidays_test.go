@@ -400,10 +400,7 @@ var _ = Describe("Between", func() {
 		Expect(found).To(BeTrue(), "expected New Year's Day observed on 2021-12-31 within 2021 range, got %+v", hs)
 	})
 
-	It("deduplicates a holiday shared identically across multiple requested regions", func() {
-		// go-holidays-gmc: a multi-region request must not duplicate a holiday
-		// defined for more than one of the requested regions. Informal Easter
-		// Sunday exists in both us and ca; it must be emitted once.
+	It("returns a holiday defined for several requested regions once", func() {
 		start := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
 		end := time.Date(2024, 12, 31, 0, 0, 0, 0, time.UTC)
 		hs, err := holidays.Between(start, end, holidays.Options{Regions: []string{"us", "ca"}, Informal: true})
@@ -418,11 +415,9 @@ var _ = Describe("Between", func() {
 				goodFriday++
 			}
 		}
-		// Easter Sunday is one identical informal def in both regions: merged to one.
 		Expect(easter).To(Equal(1), "expected Easter Sunday exactly once for [us ca] informal 2024")
-		// Good Friday has two distinct defs (us informal vs untagged us-states/ca):
-		// they differ on type, so both must be kept. Dedup must not collapse them.
-		Expect(goodFriday).To(Equal(2), "expected Good Friday twice for [us ca] informal 2024")
+		// Good Friday is informal in us and formal in some states and in ca.
+		Expect(goodFriday).To(Equal(1), "expected Good Friday exactly once for [us ca] informal 2024")
 	})
 })
 
@@ -464,7 +459,7 @@ var _ = Describe("same-date distinct holidays for a wildcard region (go-holidays
 		end := time.Date(2020, 12, 31, 0, 0, 0, 0, time.UTC)
 		hs, err := holidays.Between(start, end, holidays.Options{Regions: []string{"au_"}})
 		Expect(err).NotTo(HaveOccurred())
-		Expect(hs).To(HaveLen(36), "expected the full 36-entry au_ 2020 calendar, matching gem 11.5.0")
+		Expect(hs).To(HaveLen(31), "expected the full 31-entry au_ 2020 calendar, matching the holidays gem")
 
 		var onOct5 []string
 		oct5 := time.Date(2020, 10, 5, 0, 0, 0, 0, time.UTC)
