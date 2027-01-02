@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/holidays/go-holidays/internal/definition"
@@ -22,20 +23,24 @@ type ResolveOptions struct {
 	Observed bool
 }
 
+// resolvedKey identifies one holiday in ResolveYear's results. The date is its
+// calendar day, because equal days need not be equal time.Time values.
+type resolvedKey struct {
+	day  string
+	name string
+}
+
 // ResolveYear walks the registered rules and returns holidays for the given year.
-// Rules that are identical except for their regions are de-duplicated, keeping
-// the first occurrence, so a multi-region request whose regions each define the
-// same holiday (for example informal Easter Sunday in both us and ca) yields it
-// once. Two definitions merge when they match on name, wday, mday, week,
-// function, function_modifier, type, observed, year_ranges, and
-// excluded_regions; definitions that
-// differ on any of those fields (for example us Good Friday tagged informal vs
-// the untagged us-states/ca Good Friday) stay distinct.
+// A holiday may be defined across several rules (for example one rule per group
+// of sub-regions, or informal Easter Sunday in both us and ca), so rules that
+// give the same name on the same final date become one Resolved, at the first
+// rule's position. Its regions are the union of theirs, in first-seen order,
+// and it is informal only when every one of those rules is.
 func ResolveYear(year int, opts ResolveOptions) ([]Resolved, error) {
 	var (
 		rules = rulesFor(opts.Regions)
 		out   = make([]Resolved, 0, len(rules))
-		seen  = make(map[string]struct{}, len(rules))
+		index = make(map[resolvedKey]int, len(rules))
 	)
 	for _, rule := range rules {
 		if !rule.AppliesIn(year) {
@@ -60,29 +65,19 @@ func ResolveYear(year int, opts ResolveOptions) ([]Resolved, error) {
 				return nil, fmt.Errorf("rule %q observed=%s: %w", rule.Name, rule.Observed, err)
 			}
 		}
-		key := ruleSignature(rule)
-		if _, dup := seen[key]; dup {
+		var (
+			informal = rule.Type == definition.Informal
+			key      = resolvedKey{day: date.Format(time.DateOnly), name: rule.Name}
+		)
+		if i, ok := index[key]; ok {
+			out[i].Regions = unionRegions(out[i].Regions, rule.Regions)
+			out[i].Informal = out[i].Informal && informal
 			continue
 		}
-		seen[key] = struct{}{}
-		out = append(out, Resolved{Date: date, Name: rule.Name, Regions: rule.Regions, Informal: rule.Type == definition.Informal})
+		index[key] = len(out)
+		out = append(out, Resolved{Date: date, Name: rule.Name, Regions: rule.Regions, Informal: informal})
 	}
 	return out, nil
-}
-
-// ruleSignature renders the fields that decide whether two definitions are
-// the same holiday (and merges their regions): month, name, wday, mday, week,
-// function, function_modifier, type, observed, year_ranges, and
-// excluded_regions (rules with different exclusions never merge). Month is part
-// of the identity because definitions are bucketed per month, so two rules in
-// different months never collide even when every other field matches (for
-// example the WA "Labour Day" first Monday of March and the ACT/NSW/SA
-// "Labour Day" first Monday of October). Regions are deliberately excluded, so
-// rules that differ only by region collapse to one Resolved.
-func ruleSignature(r definition.HolidayRule) string {
-	return fmt.Sprintf("%d|%s|%d|%d|%d|%s|%d|%d|%s|%v|%q",
-		r.Month, r.Name, r.Wday, r.Mday, r.Week, r.Function, r.FunctionModifier,
-		r.Type, r.Observed, r.YearRanges, r.ExcludedRegions)
 }
 
 func computeDate(rule definition.HolidayRule, year int) (time.Time, error) {
@@ -156,6 +151,18 @@ func applyObserved(methodName string, date time.Time, region string) (time.Time,
 		Day:    date.Day(),
 		Region: region,
 	})
+}
+
+// unionRegions returns a followed by the regions of b it lacks. It never writes
+// to a, which may be a registered rule's own slice.
+func unionRegions(a, b []string) []string {
+	out := slices.Clone(a)
+	for _, region := range b {
+		if !slices.Contains(out, region) {
+			out = append(out, region)
+		}
+	}
+	return out
 }
 
 func nthOrLastWeekday(year int, month time.Month, week int, wday time.Weekday) time.Time {

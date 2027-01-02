@@ -102,7 +102,7 @@ var _ = Describe("ResolveYear", func() {
 		Expect(err.Error()).To(ContainSubstring("zz_observed_missing"))
 	})
 
-	It("dedups identical definitions that differ only by region, merging nothing extra", func() {
+	It("merges identical definitions that differ only by region", func() {
 		RegisterCountry("zzres", []definition.HolidayRule{
 			{Name: "Shared Day", Regions: []string{"zzres_a"}, Month: 3, Mday: 3},
 			{Name: "Shared Day", Regions: []string{"zzres_b"}, Month: 3, Mday: 3},
@@ -110,6 +110,7 @@ var _ = Describe("ResolveYear", func() {
 		got, err := ResolveYear(2020, ResolveOptions{Regions: []string{"zzres_a", "zzres_b"}})
 		Expect(err).NotTo(HaveOccurred())
 		Expect(got).To(HaveLen(1))
+		Expect(got[0].Regions).To(Equal([]string{"zzres_a", "zzres_b"}))
 	})
 })
 
